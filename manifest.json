@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "MapReach AI Lead Finder",
+  "version": "1.0.0",
+  "description": "Find local businesses on Google Maps without websites and generate personalized outreach messages.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://www.google.com/maps/*",
+    "https://maps.google.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/maps/*",
+        "https://maps.google.com/*"
+      ],
+      "js": ["lib/websites.js", "lib/categories.js", "lib/scoring.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

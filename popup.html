@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MapReach AI Lead Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="logo">MR</div>
+        <div>
+          <h1>MapReach</h1>
+          <p class="subtitle">AI Lead Finder</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnScan" class="btn btn-primary btn-sm" title="Scan current Maps view — clears previous results">
+          <span class="btn-icon">⟳</span> Scan
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+      <div class="status-right">
+        <span class="search-context" id="searchContext"></span>
+        <div class="lead-counter">
+          <span class="counter-value" id="leadCount">0</span>
+          <span class="counter-label">Leads Found</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-container" id="progressContainer" hidden>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-text" id="progressText">Scanning...</span>
+    </div>
+
+    <!-- Filters -->
+    <section class="filters card">
+      <div class="filters-row">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="searchInput" placeholder="Search leads..." />
+        </div>
+        <select id="sortSelect" class="select" title="Sort leads">
+          <option value="highest_score">Highest Score</option>
+          <option value="lowest_score">Lowest Score</option>
+          <option value="most_reviews">Most Reviews</option>
+          <option value="best_rating">Best Rating</option>
+        </select>
+      </div>
+      <div class="filters-row filters-advanced">
+        <select id="categoryFilter" class="select select-sm">
+          <option value="">All Categories</option>
+        </select>
+        <select id="clientTypeFilter" class="select select-sm">
+          <option value="">All Client Types</option>
+        </select>
+        <select id="minRatingFilter" class="select select-sm">
+          <option value="0">Any Rating</option>
+          <option value="3">3.0+</option>
+          <option value="3.5">3.5+</option>
+          <option value="4">4.0+</option>
+          <option value="4.5">4.5+</option>
+        </select>
+        <select id="minScoreFilter" class="select select-sm">
+          <option value="0">Any Score</option>
+          <option value="50">50+</option>
+          <option value="65">65+</option>
+          <option value="80">80+</option>
+        </select>
+        <label class="checkbox-label">
+          <input type="checkbox" id="favoritesOnly" />
+          Favorites
+        </label>
+      </div>
+      <div class="filters-row search-ideas-row">
+        <select id="searchIdeaSelect" class="select search-idea-select">
+          <option value="">Website client search ideas</option>
+        </select>
+        <button id="btnOpenSearch" class="btn btn-ghost btn-sm">Open Maps Search</button>
+      </div>
+    </section>
+
+    <!-- Leads Table -->
+    <section class="leads-section card">
+      <div class="section-header">
+        <h2>Lead Dashboard</h2>
+        <div class="section-actions">
+          <button id="btnCopyAll" class="btn btn-ghost btn-sm">Copy All</button>
+          <button id="btnExportCSV" class="btn btn-ghost btn-sm">CSV</button>
+          <button id="btnExportJSON" class="btn btn-ghost btn-sm">JSON</button>
+          <button id="btnClear" class="btn btn-ghost btn-sm btn-danger">Clear</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="leads-table" id="leadsTable">
+          <thead>
+            <tr>
+              <th class="col-fav">★</th>
+              <th>Business</th>
+              <th>Category</th>
+              <th>Rating</th>
+              <th>Reviews</th>
+              <th>Phone</th>
+              <th>Website</th>
+              <th>Score</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leadsBody">
+            <tr class="empty-row">
+              <td colspan="9">
+                <div class="empty-state">
+                  <div class="empty-icon">🗺️</div>
+                  <p>No leads yet</p>
+                  <p class="empty-hint">Open Google Maps, search for local businesses, then click Scan or scroll through results.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Lead Detail Panel -->
+    <section class="detail-panel card" id="detailPanel" hidden>
+      <div class="section-header">
+        <h2 id="detailName">Business Name</h2>
+        <button id="btnCloseDetail" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+
+      <div class="detail-meta" id="detailMeta"></div>
+
+      <div class="analysis-card" id="analysisCard">
+        <div class="analysis-header">
+          <span class="tier-badge" id="tierBadge">warm</span>
+          <span class="opportunity-score">Opportunity: <strong id="opportunityScore">0</strong>/100</span>
+        </div>
+        <p class="analysis-summary" id="analysisSummary"></p>
+      </div>
+
+      <!-- Opportunity Gaps -->
+      <div class="opportunity-gaps" id="opportunityGaps"></div>
+
+      <div class="notes-field">
+        <label for="notesInput">Quick Notes</label>
+        <textarea id="notesInput" rows="2" placeholder="Add notes about this lead..."></textarea>
+      </div>
+
+      <div class="message-section">
+        <div class="message-header">
+          <label>Outreach Message</label>
+          <div class="message-actions">
+            <select id="variationSelect" class="select select-sm"></select>
+            <button id="btnRegenerate" class="btn btn-ghost btn-sm">↻ New</button>
+            <button id="btnCopyMessage" class="btn btn-primary btn-sm">Copy Message</button>
+          </div>
+        </div>
+        <textarea id="messageOutput" rows="10" readonly></textarea>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Assistive tool only — no automated outreach. Data from visible Maps listings.</p>
+    </footer>
+  </div>
+
+  <script src="lib/websites.js"></script>
+  <script src="lib/categories.js"></script>
+  <script src="lib/scoring.js"></script>
+  <script src="lib/messages.js"></script>
+  <script src="lib/storage.js"></script>
+  <script src="lib/export.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
